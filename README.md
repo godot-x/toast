@@ -1,15 +1,15 @@
 <p align="center">
-    <img width="300" src="extras/images/logo.png" alt="ToastX - Logo">
+    <img width="300" src="extras/images/logo.png" alt="GodotX Toast - Logo">
 </p>
 
-# ToastX
+# GodotX Toast
 
 A professional toast notification system for Godot 4.5+ with style-driven architecture.
 
 ## Features
 
 - **One-line API**: Simple, intuitive global access
-- **Style-driven**: Everything customizable via ToastStyle resources
+- **Style-driven**: Everything customizable via GodotxToastStyle resources
 - **7 Built-in styles**: Success, Warning, Info, Error, Light, Dark, Loading
 - **9 Spawn origins**: Center, Top, Bottom, Left, Right, and corners
 - **3 Animation types**: Slide, Fade, None
@@ -23,30 +23,30 @@ A professional toast notification system for Godot 4.5+ with style-driven archit
 
 ## Installation
 
-1. Copy the `addons/toastx` folder into your Godot project
+1. Copy the `addons/godotx_toast` folder into your Godot project
 2. Enable the plugin in **Project Settings → Plugins**
-3. The plugin automatically registers `ToastX` as an autoload singleton
+3. The plugin automatically registers `GodotxToast` as an autoload singleton
 
 ## Basic Usage
 
 ```gdscript
 # Simple one-liners
-ToastX.show("Hello World!")
-ToastX.success("Operation completed!")
-ToastX.error("Something went wrong!")
-ToastX.warning("Please check input")
-ToastX.info("Did you know?")
+GodotxToast.show("Hello World!")
+GodotxToast.success("Operation completed!")
+GodotxToast.error("Something went wrong!")
+GodotxToast.warning("Please check input")
+GodotxToast.info("Did you know?")
 
 # Loading toast
-var id = ToastX.loading("Processing...")
-ToastX.update_loading(id, 50.0)
-ToastX.complete_loading(id, true, "Done!")
+var id = GodotxToast.loading("Processing...")
+GodotxToast.update_loading(id, 50.0)
+GodotxToast.complete_loading(id, true, "Done!")
 
 # Deck stack mode
-var deck_style = ToastStyle.new()
-deck_style.stack_strategy = ToastEnums.StackStrategy.DECK
+var deck_style = GodotxToastStyle.new()
+deck_style.stack_strategy = GodotxToastEnums.StackStrategy.DECK
 deck_style.swipe_enabled = true
-ToastX.show("Swipe me!", deck_style, 0)
+GodotxToast.show("Swipe me!", deck_style, 0)
 ```
 
 ## Demo
@@ -59,53 +59,53 @@ Open `scenes/demo/toastx_demo.tscn` to see all features in action.
 
 ```gdscript
 # Show a toast
-ToastX.show(message: String, style = null, time = null, origin = -1, animation = -1) -> String
+GodotxToast.show(message: String, style = null, time = null, origin = -1, animation = -1) -> String
 
 # Loading toasts
-ToastX.show_loading(message: String, style = null, origin = -1, animation = -1) -> String
-ToastX.update_loading(id: String, progress: float, new_message = "") -> bool
-ToastX.complete_loading(id: String, success: bool = true, final_message = "") -> bool
+GodotxToast.show_loading(message: String, style = null, origin = -1, animation = -1) -> String
+GodotxToast.update_loading(id: String, progress: float, new_message = "") -> bool
+GodotxToast.complete_loading(id: String, success: bool = true, final_message = "") -> bool
 
 # Quick helpers
-ToastX.success(message: String, time = null) -> String
-ToastX.error(message: String, time = null) -> String
-ToastX.warning(message: String, time = null) -> String
-ToastX.info(message: String, time = null) -> String
-ToastX.loading(message: String, style = null) -> String
+GodotxToast.success(message: String, time = null) -> String
+GodotxToast.error(message: String, time = null) -> String
+GodotxToast.warning(message: String, time = null) -> String
+GodotxToast.info(message: String, time = null) -> String
+GodotxToast.loading(message: String, style = null) -> String
 
 # Control
-ToastX.dismiss(toast_id: String) -> bool
-ToastX.clear_all()
-ToastX.clear_by_origin(origin: ToastEnums.ToastOrigin)
+GodotxToast.dismiss(toast_id: String) -> bool
+GodotxToast.clear_all()
+GodotxToast.clear_by_origin(origin: GodotxToastEnums.ToastOrigin)
 
 # Configuration
-ToastX.proportion = 30  # Width as % of viewport
-ToastX.default_origin = ToastEnums.ToastOrigin.BOTTOM
-ToastX.default_animation = ToastEnums.ToastAnimation.SLIDE
-ToastX.default_time = ToastEnums.ToastTime.MEDIUM
+GodotxToast.proportion = 30  # Width as % of viewport
+GodotxToast.default_origin = GodotxToastEnums.ToastOrigin.BOTTOM
+GodotxToast.default_animation = GodotxToastEnums.ToastAnimation.SLIDE
+GodotxToast.default_time = GodotxToastEnums.ToastTime.MEDIUM
 ```
 
 ### Signals
 
 ```gdscript
-ToastX.toast_shown.connect(func(id): ...)
-ToastX.toast_dismissed.connect(func(id, reason): ...)
-ToastX.toast_clicked.connect(func(id): ...)
-ToastX.loading_progress_updated.connect(func(id, progress): ...)
-ToastX.loading_completed.connect(func(id, success): ...)
+GodotxToast.toast_shown.connect(func(id): ...)
+GodotxToast.toast_dismissed.connect(func(id, reason): ...)
+GodotxToast.toast_clicked.connect(func(id): ...)
+GodotxToast.loading_progress_updated.connect(func(id, progress): ...)
+GodotxToast.loading_completed.connect(func(id, success): ...)
 ```
 
 ## Custom Styles
 
 ```gdscript
-var style = ToastStyle.new()
+var style = GodotxToastStyle.new()
 style.background_color = Color.PURPLE
 style.font_color = Color.WHITE
-style.spinner_type = ToastEnums.SpinnerType.DEFAULT
+style.spinner_type = GodotxToastEnums.SpinnerType.DEFAULT
 style.swipe_enabled = true
-style.stack_strategy = ToastEnums.StackStrategy.DECK
+style.stack_strategy = GodotxToastEnums.StackStrategy.DECK
 
-ToastX.show("Custom!", style)
+GodotxToast.show("Custom!", style)
 ```
 
 ## Screenshot

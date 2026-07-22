@@ -1,9 +1,9 @@
 @tool
-class_name ToastStyle
+class_name GodotxToastStyle
 extends Resource
 
 @export_group("Background")
-@export var background_type: ToastEnums.BackgroundType = ToastEnums.BackgroundType.COLOR
+@export var background_type: GodotxToastEnums.BackgroundType = GodotxToastEnums.BackgroundType.COLOR
 @export var background_color: Color = Color(0.2, 0.2, 0.2, 0.95)
 @export var background_texture: Texture2D
 @export var background_scene: PackedScene
@@ -25,7 +25,7 @@ extends Resource
 @export var close_button_margin: int = 8
 
 @export_group("Spinner (Loading)")
-@export var spinner_type: ToastEnums.SpinnerType = ToastEnums.SpinnerType.NONE
+@export var spinner_type: GodotxToastEnums.SpinnerType = GodotxToastEnums.SpinnerType.NONE
 @export var spinner_texture: Texture2D
 @export var spinner_scene: PackedScene
 @export var spinner_size: Vector2 = Vector2(24, 24)
@@ -68,7 +68,7 @@ extends Resource
 @export var pause_on_hover: bool = false
 @export var allow_stack: bool = true
 @export var max_visible: int = 3
-@export var stack_strategy: ToastEnums.StackStrategy = ToastEnums.StackStrategy.REPLACE_OLDEST
+@export var stack_strategy: GodotxToastEnums.StackStrategy = GodotxToastEnums.StackStrategy.REPLACE_OLDEST
 @export var safe_area_margin_top: int = 20
 @export var safe_area_margin_bottom: int = 20
 @export var safe_area_margin_left: int = 20
@@ -76,7 +76,7 @@ extends Resource
 
 @export_group("Swipe")
 @export var swipe_enabled: bool = false
-@export var swipe_direction: ToastEnums.SwipeDirection = ToastEnums.SwipeDirection.HORIZONTAL
+@export var swipe_direction: GodotxToastEnums.SwipeDirection = GodotxToastEnums.SwipeDirection.HORIZONTAL
 @export var swipe_threshold: float = 50.0
 @export var swipe_velocity_threshold: float = 200.0
 
@@ -86,13 +86,13 @@ extends Resource
 @export var deck_stack_alpha_step: float = 0.2
 
 @export_group("Animation")
-@export var default_animation: ToastEnums.ToastAnimation = ToastEnums.ToastAnimation.SLIDE
+@export var default_animation: GodotxToastEnums.ToastAnimation = GodotxToastEnums.ToastAnimation.SLIDE
 @export var animation_duration: float = 0.3
 @export var animation_easing: Tween.EaseType = Tween.EASE_OUT
 @export var animation_trans: Tween.TransitionType = Tween.TRANS_QUAD
 
 @export_group("Spawn")
-@export var default_origin: ToastEnums.ToastOrigin = ToastEnums.ToastOrigin.BOTTOM
+@export var default_origin: GodotxToastEnums.ToastOrigin = GodotxToastEnums.ToastOrigin.BOTTOM
 
 func get_effective_padding(ui_scale: float = 1.0) -> Vector4i:
 	return Vector4i(

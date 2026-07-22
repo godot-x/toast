@@ -1,5 +1,5 @@
-class_name ToastLoadingView
-extends ToastView
+class_name GodotxToastLoadingView
+extends GodotxToastView
 
 signal progress_updated(toast_id: String, progress: float)
 
@@ -35,21 +35,21 @@ func _setup_spinner():
 		return
 
 	match style.spinner_type:
-		ToastEnums.SpinnerType.NONE:
+		GodotxToastEnums.SpinnerType.NONE:
 			return
-		ToastEnums.SpinnerType.DEFAULT:
+		GodotxToastEnums.SpinnerType.DEFAULT:
 			_spinner = _create_default_spinner()
-		ToastEnums.SpinnerType.TEXTURE:
+		GodotxToastEnums.SpinnerType.TEXTURE:
 			if style.spinner_texture:
 				_spinner = _create_texture_spinner()
 			else:
-				push_error("ToastLoadingView: spinner_type is TEXTURE but spinner_texture is null")
+				push_error("GodotxToastLoadingView: spinner_type is TEXTURE but spinner_texture is null")
 				return
-		ToastEnums.SpinnerType.SCENE:
+		GodotxToastEnums.SpinnerType.SCENE:
 			if style.spinner_scene:
 				_spinner = _create_scene_spinner()
 			else:
-				push_error("ToastLoadingView: spinner_type is SCENE but spinner_scene is null")
+				push_error("GodotxToastLoadingView: spinner_type is SCENE but spinner_scene is null")
 				return
 
 	if _spinner and _icon_container:
@@ -59,7 +59,7 @@ func _setup_spinner():
 			child.queue_free()
 		_icon_container.add_child(_spinner)
 	elif _spinner == null:
-		push_error("ToastLoadingView: failed to create spinner")
+		push_error("GodotxToastLoadingView: failed to create spinner")
 
 func _create_default_spinner() -> Control:
 	var container = CenterContainer.new()
@@ -142,7 +142,7 @@ func _create_texture_spinner() -> Control:
 func _create_scene_spinner() -> Control:
 	var instance = style.spinner_scene.instantiate()
 	if not instance is Control:
-		push_error("ToastLoadingView: spinner_scene root must be a Control")
+		push_error("GodotxToastLoadingView: spinner_scene root must be a Control")
 		instance.queue_free()
 		return null
 	instance.custom_minimum_size = style.get_effective_spinner_size(_ui_scale)
@@ -200,4 +200,4 @@ func complete(success: bool = true, final_message: String = ""):
 	if _spinner:
 		_spinner.visible = false
 
-	dismiss(ToastEnums.ToastDismissReason.API)
+	dismiss(GodotxToastEnums.ToastDismissReason.API)

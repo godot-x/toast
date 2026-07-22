@@ -12,25 +12,25 @@ var proportion: float = 30.0:
 		if _manager:
 			_manager.set_proportion(proportion)
 
-var default_origin: ToastEnums.ToastOrigin = ToastEnums.ToastOrigin.BOTTOM:
+var default_origin: GodotxToastEnums.ToastOrigin = GodotxToastEnums.ToastOrigin.BOTTOM:
 	set(value):
 		default_origin = value
 		if _manager:
 			_manager.default_origin = value
 
-var default_animation: ToastEnums.ToastAnimation = ToastEnums.ToastAnimation.SLIDE:
+var default_animation: GodotxToastEnums.ToastAnimation = GodotxToastEnums.ToastAnimation.SLIDE:
 	set(value):
 		default_animation = value
 		if _manager:
 			_manager.default_animation = value
 
-var default_time: int = ToastEnums.ToastTime.MEDIUM:
+var default_time: int = GodotxToastEnums.ToastTime.MEDIUM:
 	set(value):
 		default_time = value
 		if _manager:
 			_manager.default_time = value
 
-var _manager: ToastManager = null
+var _manager: GodotxToastManager = null
 var _initialized: bool = false
 
 func _ready():
@@ -40,8 +40,8 @@ func _initialize():
 	if _initialized:
 		return
 	
-	_manager = ToastManager.new()
-	_manager.name = "ToastManager"
+	_manager = GodotxToastManager.new()
+	_manager.name = "GodotxToastManager"
 	add_child(_manager)
 	
 	_manager.proportion = proportion
@@ -70,22 +70,22 @@ func show(
 		_initialize()
 	
 	if message.is_empty():
-		push_error("ToastX: Message cannot be empty")
+		push_error("GodotX Toast: Message cannot be empty")
 		return ""
 	
-	var resolved_style: ToastStyle
+	var resolved_style: GodotxToastStyle
 	if style == null:
-		resolved_style = ToastStyles.get_style(ToastStyles.INFO)
+		resolved_style = GodotxToastStyles.get_style(GodotxToastStyles.INFO)
 	elif style is String:
-		resolved_style = ToastStyles.get_style(style)
-	elif style is ToastStyle:
+		resolved_style = GodotxToastStyles.get_style(style)
+	elif style is GodotxToastStyle:
 		resolved_style = style
 	else:
-		push_error("ToastX: Invalid style type")
+		push_error("GodotX Toast: Invalid style type")
 		return ""
 	
 	if resolved_style == null:
-		push_error("ToastX: Could not resolve style")
+		push_error("GodotX Toast: Could not resolve style")
 		return ""
 	
 	var resolved_time: float
@@ -122,22 +122,22 @@ func show_loading(
 		_initialize()
 	
 	if message.is_empty():
-		push_error("ToastX: Loading message cannot be empty")
+		push_error("GodotX Toast: Loading message cannot be empty")
 		return ""
 	
-	var resolved_style: ToastStyle
+	var resolved_style: GodotxToastStyle
 	if style == null:
-		resolved_style = ToastStyles.get_style(ToastStyles.LOADING)
+		resolved_style = GodotxToastStyles.get_style(GodotxToastStyles.LOADING)
 	elif style is String:
-		resolved_style = ToastStyles.get_style(style)
-	elif style is ToastStyle:
+		resolved_style = GodotxToastStyles.get_style(style)
+	elif style is GodotxToastStyle:
 		resolved_style = style
 	else:
-		push_error("ToastX: Invalid style type for loading")
+		push_error("GodotX Toast: Invalid style type for loading")
 		return ""
 	
 	if resolved_style == null:
-		push_error("ToastX: Could not resolve loading style")
+		push_error("GodotX Toast: Could not resolve loading style")
 		return ""
 	
 	var resolved_origin = origin if origin >= 0 else resolved_style.default_origin
@@ -174,7 +174,7 @@ func clear_all():
 		return
 	_manager.clear_all()
 
-func clear_by_origin(origin: ToastEnums.ToastOrigin):
+func clear_by_origin(origin: GodotxToastEnums.ToastOrigin):
 	if not _initialized or _manager == null:
 		return
 	_manager.dismiss_by_origin(origin)
@@ -183,16 +183,16 @@ func quick_show(message: String, style_id: String = "info", time_seconds: float 
 	return show(message, style_id, time_seconds)
 
 func success(message: String, time: Variant = null) -> String:
-	return show(message, ToastStyles.SUCCESS, time if time != null else default_time)
+	return show(message, GodotxToastStyles.SUCCESS, time if time != null else default_time)
 
 func error(message: String, time: Variant = null) -> String:
-	return show(message, ToastStyles.ERROR, time if time != null else default_time)
+	return show(message, GodotxToastStyles.ERROR, time if time != null else default_time)
 
 func warning(message: String, time: Variant = null) -> String:
-	return show(message, ToastStyles.WARNING, time if time != null else default_time)
+	return show(message, GodotxToastStyles.WARNING, time if time != null else default_time)
 
 func info(message: String, time: Variant = null) -> String:
-	return show(message, ToastStyles.INFO, time if time != null else default_time)
+	return show(message, GodotxToastStyles.INFO, time if time != null else default_time)
 
 func configure(
 	p_proportion: float = -1,

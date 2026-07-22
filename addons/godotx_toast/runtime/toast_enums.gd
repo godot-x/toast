@@ -1,4 +1,4 @@
-class_name ToastEnums
+class_name GodotxToastEnums
 
 enum ToastOrigin {
 	CENTER,

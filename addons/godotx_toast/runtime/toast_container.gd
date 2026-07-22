@@ -1,32 +1,32 @@
-class_name ToastContainer
+class_name GodotxToastContainer
 extends Control
 
-var origin: ToastEnums.ToastOrigin
-var _toasts: Array[ToastView] = []
+var origin: GodotxToastEnums.ToastOrigin
+var _toasts: Array[GodotxToastView] = []
 var _queued_toasts: Array[Dictionary] = []
 var _spacing: int = 8
 
-func _init(p_origin: ToastEnums.ToastOrigin):
+func _init(p_origin: GodotxToastEnums.ToastOrigin):
 	origin = p_origin
 	mouse_filter = MOUSE_FILTER_IGNORE
 	z_index = 200
 	anchors_preset = Control.PRESET_FULL_RECT
 
-func add_toast(toast_view: ToastView, strategy: int, max_visible: int) -> bool:
+func add_toast(toast_view: GodotxToastView, strategy: int, max_visible: int) -> bool:
 	if _toasts.size() >= max_visible:
 		match strategy:
-			ToastEnums.StackStrategy.DROP_NEW:
+			GodotxToastEnums.StackStrategy.DROP_NEW:
 				toast_view.queue_free()
 				return false
-			ToastEnums.StackStrategy.DROP_OLDEST:
+			GodotxToastEnums.StackStrategy.DROP_OLDEST:
 				if _toasts.size() > 0:
-					_toasts[0].dismiss(ToastEnums.ToastDismissReason.API)
+					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
 				_toasts.append(toast_view)
-			ToastEnums.StackStrategy.REPLACE_OLDEST:
+			GodotxToastEnums.StackStrategy.REPLACE_OLDEST:
 				if _toasts.size() > 0:
-					_toasts[0].dismiss(ToastEnums.ToastDismissReason.API)
+					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
 				_toasts.append(toast_view)
-			ToastEnums.StackStrategy.QUEUE:
+			GodotxToastEnums.StackStrategy.QUEUE:
 				_queued_toasts.append({"view": toast_view, "strategy": strategy, "max": max_visible})
 				return true
 	else:
@@ -35,7 +35,7 @@ func add_toast(toast_view: ToastView, strategy: int, max_visible: int) -> bool:
 	_add_toast_node(toast_view)
 	return true
 
-func _add_toast_node(toast_view: ToastView):
+func _add_toast_node(toast_view: GodotxToastView):
 	toast_view.position = Vector2(-9999.0, -9999.0)
 	add_child(toast_view)
 	toast_view.dismissed.connect(_on_toast_dismissed)
@@ -44,14 +44,14 @@ func _add_toast_node(toast_view: ToastView):
 	# Use Godot's sorting mechanism - wait for layout
 	call_deferred("_position_toast_after_layout", toast_view)
 
-func _position_toast_after_layout(toast_view: ToastView):
+func _position_toast_after_layout(toast_view: GodotxToastView):
 	if not is_instance_valid(toast_view):
 		return
 	# Position all visible toasts
 	_position_all_toasts()
 	toast_view.animate_in(_get_toast_position(toast_view))
 
-func _get_toast_position(toast_view: ToastView) -> Vector2:
+func _get_toast_position(toast_view: GodotxToastView) -> Vector2:
 	var visible_toasts = _get_visible_toasts()
 	var idx = visible_toasts.find(toast_view)
 	if idx < 0:
@@ -77,7 +77,7 @@ func _on_toast_dismissed(toast_id: String, _reason: int):
 	_process_queue()
 
 func _on_toast_swiped(toast_id: String, _direction: Vector2):
-	dismiss_toast(toast_id, ToastEnums.ToastDismissReason.SWIPE)
+	dismiss_toast(toast_id, GodotxToastEnums.ToastDismissReason.SWIPE)
 
 func _process_queue():
 	if _queued_toasts.is_empty():
@@ -99,7 +99,7 @@ func _reposition_toasts():
 
 func _calculate_positions() -> Array:
 	# Get only visible (non-dismissing) toasts
-	var visible_toasts: Array[ToastView] = []
+	var visible_toasts: Array[GodotxToastView] = []
 	for toast in _toasts:
 		if not toast._is_dismissing:
 			visible_toasts.append(toast)
@@ -128,22 +128,22 @@ func _calculate_positions() -> Array:
 
 func _calculate_x_for_toast(viewport_size: Vector2, safe_area: Dictionary, toast_width: float) -> float:
 	match origin:
-		ToastEnums.ToastOrigin.CENTER, ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.BOTTOM:
+		GodotxToastEnums.ToastOrigin.CENTER, GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.BOTTOM:
 			return (viewport_size.x - toast_width) / 2.0
-		ToastEnums.ToastOrigin.LEFT, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.BOTTOM_LEFT:
+		GodotxToastEnums.ToastOrigin.LEFT, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT:
 			return safe_area.left + 16.0
-		ToastEnums.ToastOrigin.RIGHT, ToastEnums.ToastOrigin.TOP_RIGHT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.RIGHT, GodotxToastEnums.ToastOrigin.TOP_RIGHT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			return viewport_size.x - safe_area.right - 16.0 - toast_width
 	return 0.0
 
-func _get_visible_toasts() -> Array[ToastView]:
-	var visible: Array[ToastView] = []
+func _get_visible_toasts() -> Array[GodotxToastView]:
+	var visible: Array[GodotxToastView] = []
 	for toast in _toasts:
 		if not toast._is_dismissing:
 			visible.append(toast)
 	return visible
 
-func _get_anchor_x(viewport_size: Vector2, safe_area: Dictionary, visible_toasts: Array[ToastView] = []) -> float:
+func _get_anchor_x(viewport_size: Vector2, safe_area: Dictionary, visible_toasts: Array[GodotxToastView] = []) -> float:
 	if visible_toasts.is_empty():
 		visible_toasts = _get_visible_toasts()
 	if visible_toasts.is_empty():
@@ -151,31 +151,31 @@ func _get_anchor_x(viewport_size: Vector2, safe_area: Dictionary, visible_toasts
 	var toast_width = visible_toasts[0].size.x
 
 	match origin:
-		ToastEnums.ToastOrigin.CENTER, ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.BOTTOM:
+		GodotxToastEnums.ToastOrigin.CENTER, GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.BOTTOM:
 			return (viewport_size.x - toast_width) / 2.0
-		ToastEnums.ToastOrigin.LEFT, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.BOTTOM_LEFT:
+		GodotxToastEnums.ToastOrigin.LEFT, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT:
 			return safe_area.left + 16.0
-		ToastEnums.ToastOrigin.RIGHT, ToastEnums.ToastOrigin.TOP_RIGHT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.RIGHT, GodotxToastEnums.ToastOrigin.TOP_RIGHT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			return viewport_size.x - safe_area.right - 16.0 - toast_width
 	return 0.0
 
-func _get_anchor_y(viewport_size: Vector2, safe_area: Dictionary, visible_toasts: Array[ToastView] = []) -> float:
+func _get_anchor_y(viewport_size: Vector2, safe_area: Dictionary, visible_toasts: Array[GodotxToastView] = []) -> float:
 	if visible_toasts.is_empty():
 		visible_toasts = _get_visible_toasts()
 	
 	var total_height = _calculate_total_height()
 
 	match origin:
-		ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.TOP_RIGHT:
+		GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.TOP_RIGHT:
 			return safe_area.top + 16.0
-		ToastEnums.ToastOrigin.BOTTOM, ToastEnums.ToastOrigin.BOTTOM_LEFT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.BOTTOM, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			if visible_toasts.is_empty():
 				return viewport_size.y - safe_area.bottom - 16.0
 			var first_height = visible_toasts[0].size.y
 			return viewport_size.y - safe_area.bottom - 16.0 - first_height
-		ToastEnums.ToastOrigin.CENTER:
+		GodotxToastEnums.ToastOrigin.CENTER:
 			return (viewport_size.y - total_height) / 2.0
-		ToastEnums.ToastOrigin.LEFT, ToastEnums.ToastOrigin.RIGHT:
+		GodotxToastEnums.ToastOrigin.LEFT, GodotxToastEnums.ToastOrigin.RIGHT:
 			return (viewport_size.y - total_height) / 2.0
 	return 16.0
 
@@ -192,9 +192,9 @@ func _calculate_total_height() -> float:
 
 func _get_stack_direction() -> float:
 	match origin:
-		ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.TOP_RIGHT:
+		GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.TOP_RIGHT:
 			return 1.0
-		ToastEnums.ToastOrigin.BOTTOM, ToastEnums.ToastOrigin.BOTTOM_LEFT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.BOTTOM, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			return -1.0
 		_:
 			return 1.0
@@ -208,13 +208,13 @@ func _get_safe_area_margins() -> Dictionary:
 func get_toast_count() -> int:
 	return _toasts.size()
 
-func get_toast_by_id(id: String) -> ToastView:
+func get_toast_by_id(id: String) -> GodotxToastView:
 	for toast in _toasts:
 		if toast.toast_id == id:
 			return toast
 	return null
 
-func dismiss_all(reason: int = ToastEnums.ToastDismissReason.API):
+func dismiss_all(reason: int = GodotxToastEnums.ToastDismissReason.API):
 	var toasts_copy = _toasts.duplicate()
 	_toasts.clear()
 	for toast in toasts_copy:
@@ -225,7 +225,7 @@ func dismiss_all(reason: int = ToastEnums.ToastDismissReason.API):
 			queued.view.queue_free()
 	_queued_toasts.clear()
 
-func dismiss_toast(id: String, reason: int = ToastEnums.ToastDismissReason.API) -> bool:
+func dismiss_toast(id: String, reason: int = GodotxToastEnums.ToastDismissReason.API) -> bool:
 	for toast in _toasts:
 		if toast.toast_id == id:
 			toast.dismiss(reason)
