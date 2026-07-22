@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c8gvnq4sooba4"]
 
-[ext_resource type="Script" uid="uid://bg6bfi0powtvj" path="res://scenes/demo/toastx_demo.gd" id="1_demo"]
+[ext_resource type="Script" uid="uid://bg6bfi0powtvj" path="res://scenes/demo/godotx_toast_demo.gd" id="1_demo"]
 
 [node name="GodotxToastDemo" type="Control" unique_id=2049948110]
 layout_mode = 3
