@@ -51,7 +51,7 @@ GodotxToast.show("Swipe me!", deck_style, 0)
 
 ## Demo
 
-Open `scenes/demo/toastx_demo.tscn` to see all features in action.
+Open `scenes/demo/godotx_toast_demo.tscn` to see all features in action.
 
 ## API Reference
 
