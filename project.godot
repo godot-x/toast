@@ -14,14 +14,14 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 [application]
 
-config/name="ToastX"
+config/name="GodotX Toast"
 run/main_scene="uid://c8gvnq4sooba4"
 config/features=PackedStringArray("4.6", "Mobile")
 config/icon="res://icon.svg"
 
 [autoload]
 
-ToastX="*uid://jjg7fa5p1joj"
+GodotxToast="*res://addons/godotx_toast/runtime/godotx_toast.gd"
 
 [display]
 
@@ -30,7 +30,7 @@ window/stretch/aspect="expand"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/toastx/plugin.cfg")
+enabled=PackedStringArray("res://addons/godotx_toast/plugin.cfg")
 
 [input_devices]
 

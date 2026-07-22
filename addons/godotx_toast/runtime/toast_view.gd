@@ -1,4 +1,4 @@
-## ToastView — single toast notification node.
+## GodotxToastView — single toast notification node.
 ##
 ## Architecture: extends PanelContainer.
 ## • Background (COLOR): StyleBoxFlat applied to the "panel" theme slot.
@@ -9,7 +9,7 @@
 ##
 ## PanelContainer sizes itself to max(custom_minimum_size, content + content_margin),
 ## which gives correct, compact toasts without any manual height calculation.
-class_name ToastView
+class_name GodotxToastView
 extends PanelContainer
 
 signal clicked(toast_id: String)
@@ -18,11 +18,11 @@ signal dismissed(toast_id: String, reason: int)
 signal swiped(toast_id: String, direction: Vector2)
 
 var toast_id: String
-var style: ToastStyle
+var style: GodotxToastStyle
 var message: String
 var display_time: float
-var origin: ToastEnums.ToastOrigin
-var animation: ToastEnums.ToastAnimation
+var origin: GodotxToastEnums.ToastOrigin
+var animation: GodotxToastEnums.ToastAnimation
 
 var _ui_scale: float = 1.0
 var _timer: Timer
@@ -66,7 +66,7 @@ func _setup_background():
 	var p = style.get_effective_padding(_ui_scale)
 
 	match style.background_type:
-		ToastEnums.BackgroundType.NONE:
+		GodotxToastEnums.BackgroundType.NONE:
 			var empty = StyleBoxEmpty.new()
 			# Content margin keeps padding even with no visible background
 			empty.content_margin_left   = p.x
@@ -75,7 +75,7 @@ func _setup_background():
 			empty.content_margin_bottom = p.w
 			add_theme_stylebox_override("panel", empty)
 
-		ToastEnums.BackgroundType.COLOR:
+		GodotxToastEnums.BackgroundType.COLOR:
 			var sb = StyleBoxFlat.new()
 			sb.bg_color = style.background_color
 			var cr: int
@@ -107,7 +107,7 @@ func _setup_background():
 			sb.content_margin_bottom = p.w
 			add_theme_stylebox_override("panel", sb)
 
-		ToastEnums.BackgroundType.TEXTURE:
+		GodotxToastEnums.BackgroundType.TEXTURE:
 			if style.background_texture:
 				# Transparent panel + texture child behind content.
 				var empty = StyleBoxEmpty.new()
@@ -125,9 +125,9 @@ func _setup_background():
 				tx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 				add_child(tx)
 			else:
-				push_error("ToastView: background_type TEXTURE but background_texture is null")
+				push_error("GodotxToastView: background_type TEXTURE but background_texture is null")
 
-		ToastEnums.BackgroundType.SCENE:
+		GodotxToastEnums.BackgroundType.SCENE:
 			if style.background_scene:
 				var empty = StyleBoxEmpty.new()
 				empty.content_margin_left   = p.x
@@ -142,10 +142,10 @@ func _setup_background():
 					inst.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 					add_child(inst)
 				else:
-					push_error("ToastView: background_scene root must be a Control")
+					push_error("GodotxToastView: background_scene root must be a Control")
 					inst.queue_free()
 			else:
-				push_error("ToastView: background_type SCENE but background_scene is null")
+				push_error("GodotxToastView: background_type SCENE but background_scene is null")
 
 # ---------------------------------------------------------------------------
 # Layout — [icon | label | close] inside PanelContainer
@@ -186,7 +186,7 @@ func _setup_layout():
 # ---------------------------------------------------------------------------
 
 func _apply_style():
-	var font_to_use: Font = style.font if style.font else ToastStyles.get_default_font()
+	var font_to_use: Font = style.font if style.font else GodotxToastStyles.get_default_font()
 	if font_to_use:
 		_text_label.add_theme_font_override("font", font_to_use)
 	_text_label.add_theme_font_size_override("font_size", style.get_effective_font_size(_ui_scale))
@@ -222,7 +222,7 @@ func _setup_icon():
 			inst.size = sz
 			_icon_container.add_child(inst)
 		else:
-			push_error("ToastView: icon_scene root must be a Control")
+			push_error("GodotxToastView: icon_scene root must be a Control")
 			inst.queue_free()
 	elif style.icon_content:
 		var tx = TextureRect.new()
@@ -254,7 +254,7 @@ func _setup_close_button():
 			inst.size = sz
 			_close_container.add_child(inst)
 		else:
-			push_error("ToastView: close_button_scene root must be a Control")
+			push_error("GodotxToastView: close_button_scene root must be a Control")
 			inst.queue_free()
 	elif style.close_button_content:
 		var tx = TextureRect.new()
@@ -310,7 +310,7 @@ func _on_gui_input(event: InputEvent):
 				var did_swipe = _evaluate_swipe(threshold)
 				if not did_swipe and style.tap_to_dismiss:
 					clicked.emit(toast_id)
-					dismiss(ToastEnums.ToastDismissReason.CLICK)
+					dismiss(GodotxToastEnums.ToastDismissReason.CLICK)
 
 	elif event is InputEventMouseMotion and _is_dragging:
 		_drag_current_pos = event.global_position
@@ -329,7 +329,7 @@ func _on_gui_input(event: InputEvent):
 				var did_swipe = _evaluate_swipe(threshold)
 				if not did_swipe and style.tap_to_dismiss:
 					clicked.emit(toast_id)
-					dismiss(ToastEnums.ToastDismissReason.CLICK)
+					dismiss(GodotxToastEnums.ToastDismissReason.CLICK)
 
 	elif event is InputEventScreenDrag and _is_dragging:
 		_drag_current_pos = event.position
@@ -341,19 +341,19 @@ func _on_close_input(event: InputEvent):
 		return
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		close_requested.emit(toast_id)
-		dismiss(ToastEnums.ToastDismissReason.CLOSE_BUTTON)
+		dismiss(GodotxToastEnums.ToastDismissReason.CLOSE_BUTTON)
 	elif event is InputEventScreenTouch and event.pressed:
 		close_requested.emit(toast_id)
-		dismiss(ToastEnums.ToastDismissReason.CLOSE_BUTTON)
+		dismiss(GodotxToastEnums.ToastDismissReason.CLOSE_BUTTON)
 
 func _update_drag_position():
 	var delta = _drag_current_pos - _drag_start_mouse
 	match style.swipe_direction:
-		ToastEnums.SwipeDirection.HORIZONTAL:
+		GodotxToastEnums.SwipeDirection.HORIZONTAL:
 			position.x = _drag_start_pos.x + delta.x
-		ToastEnums.SwipeDirection.VERTICAL:
+		GodotxToastEnums.SwipeDirection.VERTICAL:
 			position.y = _drag_start_pos.y + delta.y
-		ToastEnums.SwipeDirection.BOTH:
+		GodotxToastEnums.SwipeDirection.BOTH:
 			position = _drag_start_pos + delta
 
 func _evaluate_swipe(threshold: float) -> bool:
@@ -362,13 +362,13 @@ func _evaluate_swipe(threshold: float) -> bool:
 	var delta = _drag_current_pos - _drag_start_mouse
 	var direction = Vector2.ZERO
 	match style.swipe_direction:
-		ToastEnums.SwipeDirection.HORIZONTAL:
+		GodotxToastEnums.SwipeDirection.HORIZONTAL:
 			if abs(delta.x) > threshold:
 				direction = Vector2(sign(delta.x), 0)
-		ToastEnums.SwipeDirection.VERTICAL:
+		GodotxToastEnums.SwipeDirection.VERTICAL:
 			if abs(delta.y) > threshold:
 				direction = Vector2(0, sign(delta.y))
-		ToastEnums.SwipeDirection.BOTH:
+		GodotxToastEnums.SwipeDirection.BOTH:
 			if delta.length() > threshold:
 				direction = delta.normalized()
 	if direction != Vector2.ZERO:
@@ -393,7 +393,7 @@ func _swipe_out(direction: Vector2):
 	_tween.tween_property(self, "position", target, 0.2)
 	_tween.tween_callback(func():
 		swiped.emit(toast_id, direction)
-		_complete_dismiss(ToastEnums.ToastDismissReason.SWIPE)
+		_complete_dismiss(GodotxToastEnums.ToastDismissReason.SWIPE)
 	)
 
 func _snap_back():
@@ -416,13 +416,13 @@ func _on_mouse_exited():
 
 func _on_timeout():
 	if not _is_dismissing:
-		dismiss(ToastEnums.ToastDismissReason.TIMEOUT)
+		dismiss(GodotxToastEnums.ToastDismissReason.TIMEOUT)
 
 # ---------------------------------------------------------------------------
 # Dismiss
 # ---------------------------------------------------------------------------
 
-func dismiss(reason: int = ToastEnums.ToastDismissReason.API):
+func dismiss(reason: int = GodotxToastEnums.ToastDismissReason.API):
 	if _is_dismissing:
 		return
 	_is_dismissing = true
@@ -433,16 +433,16 @@ func dismiss(reason: int = ToastEnums.ToastDismissReason.API):
 func _animate_out(reason: int):
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	if animation == ToastEnums.ToastAnimation.NONE:
+	if animation == GodotxToastEnums.ToastAnimation.NONE:
 		_complete_dismiss(reason)
 		return
 	_tween = create_tween()
 	_tween.set_ease(style.animation_easing)
 	_tween.set_trans(style.animation_trans)
 	match animation:
-		ToastEnums.ToastAnimation.SLIDE:
+		GodotxToastEnums.ToastAnimation.SLIDE:
 			_tween.tween_property(self, "position", _get_slide_out_pos(), style.animation_duration)
-		ToastEnums.ToastAnimation.FADE:
+		GodotxToastEnums.ToastAnimation.FADE:
 			_tween.tween_property(self, "modulate:a", 0.0, style.animation_duration)
 	_tween.tween_callback(_complete_dismiss.bind(reason))
 
@@ -457,18 +457,18 @@ func _complete_dismiss(reason: int):
 func animate_in(target_position: Vector2):
 	if _tween and _tween.is_valid():
 		_tween.kill()
-	if animation == ToastEnums.ToastAnimation.NONE:
+	if animation == GodotxToastEnums.ToastAnimation.NONE:
 		position = target_position
 		return
 	match animation:
-		ToastEnums.ToastAnimation.SLIDE:
+		GodotxToastEnums.ToastAnimation.SLIDE:
 			position = _slide_in_start(target_position)
 			modulate.a = 1.0
 			_tween = create_tween()
 			_tween.set_ease(style.animation_easing)
 			_tween.set_trans(style.animation_trans)
 			_tween.tween_property(self, "position", target_position, style.animation_duration)
-		ToastEnums.ToastAnimation.FADE:
+		GodotxToastEnums.ToastAnimation.FADE:
 			position  = target_position
 			modulate.a = 0.0
 			_tween = create_tween()
@@ -480,11 +480,11 @@ func _slide_in_start(target: Vector2) -> Vector2:
 	var vp = get_viewport().get_visible_rect().size
 	var s  = target
 	match origin:
-		ToastEnums.ToastOrigin.LEFT, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.BOTTOM_LEFT:
+		GodotxToastEnums.ToastOrigin.LEFT, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT:
 			s.x = -size.x - 50
-		ToastEnums.ToastOrigin.RIGHT, ToastEnums.ToastOrigin.TOP_RIGHT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.RIGHT, GodotxToastEnums.ToastOrigin.TOP_RIGHT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			s.x = vp.x + 50
-		ToastEnums.ToastOrigin.TOP:
+		GodotxToastEnums.ToastOrigin.TOP:
 			s.y = -size.y - 50
 		_:  # BOTTOM, CENTER
 			s.y = vp.y + 50
@@ -494,11 +494,11 @@ func _get_slide_out_pos() -> Vector2:
 	var vp = get_viewport().get_visible_rect().size
 	var t  = position
 	match origin:
-		ToastEnums.ToastOrigin.LEFT, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.BOTTOM_LEFT:
+		GodotxToastEnums.ToastOrigin.LEFT, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.BOTTOM_LEFT:
 			t.x = -size.x - 50
-		ToastEnums.ToastOrigin.RIGHT, ToastEnums.ToastOrigin.TOP_RIGHT, ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.RIGHT, GodotxToastEnums.ToastOrigin.TOP_RIGHT, GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			t.x = vp.x + 50
-		ToastEnums.ToastOrigin.TOP:
+		GodotxToastEnums.ToastOrigin.TOP:
 			t.y = -size.y - 50
 		_:  # BOTTOM, CENTER
 			t.y = vp.y + 50
@@ -516,7 +516,7 @@ func set_max_width(max_w: float):
 	if _max_width > 0 and size.x > _max_width:
 		custom_minimum_size.x = _max_width
 
-func update_style(new_style: ToastStyle, new_ui_scale: float = 1.0):
+func update_style(new_style: GodotxToastStyle, new_ui_scale: float = 1.0):
 	style     = new_style
 	_ui_scale = new_ui_scale
 	_apply_style()

@@ -1,4 +1,4 @@
-class_name ToastManager
+class_name GodotxToastManager
 extends CanvasLayer
 
 signal toast_shown(id: String)
@@ -8,9 +8,9 @@ signal loading_progress_updated(id: String, progress: float)
 signal loading_completed(id: String, success: bool)
 
 var proportion: float = 30.0
-var default_origin: ToastEnums.ToastOrigin = ToastEnums.ToastOrigin.BOTTOM
-var default_animation: ToastEnums.ToastAnimation = ToastEnums.ToastAnimation.SLIDE
-var default_time: int = ToastEnums.ToastTime.MEDIUM
+var default_origin: GodotxToastEnums.ToastOrigin = GodotxToastEnums.ToastOrigin.BOTTOM
+var default_animation: GodotxToastEnums.ToastAnimation = GodotxToastEnums.ToastAnimation.SLIDE
+var default_time: int = GodotxToastEnums.ToastTime.MEDIUM
 
 var _containers: Dictionary = {}
 var _deck_containers: Dictionary = {}
@@ -27,38 +27,38 @@ func _ready():
 	get_tree().root.size_changed.connect(_on_viewport_resized)
 
 func _setup_containers():
-	for origin in ToastEnums.ToastOrigin.values():
-		var container = ToastContainer.new(origin)
+	for origin in GodotxToastEnums.ToastOrigin.values():
+		var container = GodotxToastContainer.new(origin)
 		container.name = "Container_%d" % origin
 		add_child(container)
 		_containers[origin] = container
 		
-		var deck_container = ToastDeckContainer.new(origin)
+		var deck_container = GodotxToastDeckContainer.new(origin)
 		deck_container.name = "DeckContainer_%d" % origin
 		add_child(deck_container)
 		_deck_containers[origin] = deck_container
 
 func show_toast(
 	message: String,
-	style: ToastStyle,
+	style: GodotxToastStyle,
 	time: float,
-	origin: ToastEnums.ToastOrigin,
-	animation: ToastEnums.ToastAnimation,
+	origin: GodotxToastEnums.ToastOrigin,
+	animation: GodotxToastEnums.ToastAnimation,
 	options: Dictionary = {}
 ) -> String:
 	
 	if message.is_empty():
-		push_error("ToastManager: Cannot show toast with empty message")
+		push_error("GodotxToastManager: Cannot show toast with empty message")
 		return ""
 	
 	if style == null:
-		push_error("ToastManager: Cannot show toast with null style")
+		push_error("GodotxToastManager: Cannot show toast with null style")
 		return ""
 	
 	_toast_counter += 1
 	var toast_id = "toast_%d_%d" % [_toast_counter, Time.get_ticks_msec()]
 	
-	var toast_view = ToastView.new()
+	var toast_view = GodotxToastView.new()
 	toast_view.toast_id = toast_id
 	toast_view.style = style
 	toast_view.message = message
@@ -73,7 +73,7 @@ func show_toast(
 	var max_width = _calculate_toast_max_width()
 	toast_view.set_max_width(max_width)
 	
-	var use_deck = style.stack_strategy == ToastEnums.StackStrategy.DECK
+	var use_deck = style.stack_strategy == GodotxToastEnums.StackStrategy.DECK
 	var container = _deck_containers[origin] if use_deck else _containers[origin]
 	
 	var success = container.add_toast(toast_view, style.stack_strategy, style.max_visible)
@@ -86,24 +86,24 @@ func show_toast(
 
 func show_loading(
 	message: String,
-	style: ToastStyle,
-	origin: ToastEnums.ToastOrigin,
-	animation: ToastEnums.ToastAnimation,
+	style: GodotxToastStyle,
+	origin: GodotxToastEnums.ToastOrigin,
+	animation: GodotxToastEnums.ToastAnimation,
 	options: Dictionary = {}
 ) -> String:
 	
 	if message.is_empty():
-		push_error("ToastManager: Cannot show loading toast with empty message")
+		push_error("GodotxToastManager: Cannot show loading toast with empty message")
 		return ""
 	
 	if style == null:
-		push_error("ToastManager: Cannot show loading toast with null style")
+		push_error("GodotxToastManager: Cannot show loading toast with null style")
 		return ""
 	
 	_toast_counter += 1
 	var toast_id = "loading_%d_%d" % [_toast_counter, Time.get_ticks_msec()]
 	
-	var loading_view = ToastLoadingView.new()
+	var loading_view = GodotxToastLoadingView.new()
 	loading_view.toast_id = toast_id
 	loading_view.style = style
 	loading_view.message = message
@@ -119,7 +119,7 @@ func show_loading(
 	var max_width = _calculate_toast_max_width()
 	loading_view.set_max_width(max_width)
 	
-	var use_deck = style.stack_strategy == ToastEnums.StackStrategy.DECK
+	var use_deck = style.stack_strategy == GodotxToastEnums.StackStrategy.DECK
 	var container = _deck_containers[origin] if use_deck else _containers[origin]
 	
 	var success = container.add_toast(loading_view, style.stack_strategy, style.max_visible)
@@ -156,16 +156,16 @@ func complete_loading(toast_id: String, success: bool = true, final_message: Str
 
 func dismiss_toast(toast_id: String) -> bool:
 	for container in _containers.values():
-		if container.dismiss_toast(toast_id, ToastEnums.ToastDismissReason.API):
+		if container.dismiss_toast(toast_id, GodotxToastEnums.ToastDismissReason.API):
 			return true
 	
 	for container in _deck_containers.values():
-		if container.dismiss_toast(toast_id, ToastEnums.ToastDismissReason.API):
+		if container.dismiss_toast(toast_id, GodotxToastEnums.ToastDismissReason.API):
 			return true
 	
 	if _loading_toasts.has(toast_id):
 		var loading_view = _loading_toasts[toast_id]
-		loading_view.dismiss(ToastEnums.ToastDismissReason.API)
+		loading_view.dismiss(GodotxToastEnums.ToastDismissReason.API)
 		_loading_toasts.erase(toast_id)
 		return true
 	
@@ -173,21 +173,21 @@ func dismiss_toast(toast_id: String) -> bool:
 
 func clear_all():
 	for container in _containers.values():
-		container.dismiss_all(ToastEnums.ToastDismissReason.API)
+		container.dismiss_all(GodotxToastEnums.ToastDismissReason.API)
 	
 	for container in _deck_containers.values():
-		container.dismiss_all(ToastEnums.ToastDismissReason.API)
+		container.dismiss_all(GodotxToastEnums.ToastDismissReason.API)
 	
 	for toast_id in _loading_toasts.keys():
-		_loading_toasts[toast_id].dismiss(ToastEnums.ToastDismissReason.API)
+		_loading_toasts[toast_id].dismiss(GodotxToastEnums.ToastDismissReason.API)
 	_loading_toasts.clear()
 
-func dismiss_by_origin(origin: ToastEnums.ToastOrigin):
+func dismiss_by_origin(origin: GodotxToastEnums.ToastOrigin):
 	if _containers.has(origin):
-		_containers[origin].dismiss_all(ToastEnums.ToastDismissReason.API)
+		_containers[origin].dismiss_all(GodotxToastEnums.ToastDismissReason.API)
 	
 	if _deck_containers.has(origin):
-		_deck_containers[origin].dismiss_all(ToastEnums.ToastDismissReason.API)
+		_deck_containers[origin].dismiss_all(GodotxToastEnums.ToastDismissReason.API)
 
 func _calculate_toast_max_width() -> float:
 	var viewport_size = get_viewport().get_visible_rect().size

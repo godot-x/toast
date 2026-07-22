@@ -1,4 +1,4 @@
-## ToastDeckContainer — Sonner-style stacked deck.
+## GodotxToastDeckContainer — Sonner-style stacked deck.
 ##
 ## Architecture:
 ##   _visible_cards[0]          = active front card (full interaction, normal scale)
@@ -8,28 +8,28 @@
 ## When the front card is dismissed, preview[1] animates to the active position,
 ## preview[2] moves to preview[1] slot, and a new card from the queue fills the
 ## last preview slot — everything stays visible and transitions smoothly.
-class_name ToastDeckContainer
-extends ToastContainer
+class_name GodotxToastDeckContainer
+extends GodotxToastContainer
 
 const MAX_PREVIEWS: int = 2
 
 ## Cards currently in the scene (indices 0 = front active, 1+ = previews).
-var _visible_cards: Array[ToastView] = []
+var _visible_cards: Array[GodotxToastView] = []
 ## Cards waiting — not yet added to the scene.
-var _deck_queue: Array[ToastView] = []
+var _deck_queue: Array[GodotxToastView] = []
 
 ## Deduplication flag: ensures _do_layout() runs at most once per frame.
 var _layout_pending: bool = false
 
-func _init(p_origin: ToastEnums.ToastOrigin):
+func _init(p_origin: GodotxToastEnums.ToastOrigin):
 	super(p_origin)
 
 # ---------------------------------------------------------------------------
 # add_toast — override for DECK strategy
 # ---------------------------------------------------------------------------
 
-func add_toast(toast_view: ToastView, strategy: int, _max_visible: int) -> bool:
-	if strategy != ToastEnums.StackStrategy.DECK:
+func add_toast(toast_view: GodotxToastView, strategy: int, _max_visible: int) -> bool:
+	if strategy != GodotxToastEnums.StackStrategy.DECK:
 		return super.add_toast(toast_view, strategy, _max_visible)
 
 	if _visible_cards.size() < 1 + MAX_PREVIEWS:
@@ -43,7 +43,7 @@ func add_toast(toast_view: ToastView, strategy: int, _max_visible: int) -> bool:
 # Adding cards to the visible stack
 # ---------------------------------------------------------------------------
 
-func _push_to_visible(toast_view: ToastView):
+func _push_to_visible(toast_view: GodotxToastView):
 	var slot = _visible_cards.size()
 	_visible_cards.append(toast_view)
 
@@ -60,13 +60,13 @@ func _push_to_visible(toast_view: ToastView):
 	add_child(toast_view)
 	_schedule_layout()
 
-func _enter_preview(toast_view: ToastView):
+func _enter_preview(toast_view: GodotxToastView):
 	## Called BEFORE add_child so _ready() sees display_time=-1 and skips the timer.
 	toast_view.set_meta("_deck_original_display_time", toast_view.display_time)
 	toast_view.display_time  = -1  # prevents _setup_timer() from running in _ready()
 	toast_view.mouse_filter  = Control.MOUSE_FILTER_IGNORE
 
-func _exit_preview(toast_view: ToastView):
+func _exit_preview(toast_view: GodotxToastView):
 	## Promotes a preview card to the active front slot.
 	var orig_time: float = toast_view.get_meta("_deck_original_display_time", -1.0)
 	toast_view.display_time = orig_time
@@ -199,7 +199,7 @@ func _animate_transition():
 # Position / scale / pivot helpers
 # ---------------------------------------------------------------------------
 
-func _scale_for_slot(slot: int, style: ToastStyle) -> float:
+func _scale_for_slot(slot: int, style: GodotxToastStyle) -> float:
 	return clamp(1.0 - slot * style.deck_stack_scale_step, 0.5, 1.0)
 
 ## Returns the pivot that keeps the near edge of each preview aligned with
@@ -208,7 +208,7 @@ func _scale_for_slot(slot: int, style: ToastStyle) -> float:
 ## TOP → pivot at top-center (w/2, 0): shrinks downward.
 func _pivot_for_slot(w: float, h: float) -> Vector2:
 	match origin:
-		ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.TOP_RIGHT:
+		GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.TOP_RIGHT:
 			return Vector2(w / 2.0, 0.0)
 		_:
 			return Vector2(w / 2.0, h)
@@ -217,11 +217,11 @@ func _pivot_for_slot(w: float, h: float) -> Vector2:
 ## BOTTOM: previews move up  → pos.y decreases by offset_step per slot.
 ## TOP:    previews move down → pos.y increases by offset_step per slot.
 func _pos_for_slot(active_pos: Vector2, _h: float, slot: int,
-		_scale: float, style: ToastStyle) -> Vector2:
+		_scale: float, style: GodotxToastStyle) -> Vector2:
 	var offset = style.get_effective_deck_stack_offset_step(1.0) * slot
 	var pos    = active_pos
 	match origin:
-		ToastEnums.ToastOrigin.TOP, ToastEnums.ToastOrigin.TOP_LEFT, ToastEnums.ToastOrigin.TOP_RIGHT:
+		GodotxToastEnums.ToastOrigin.TOP, GodotxToastEnums.ToastOrigin.TOP_LEFT, GodotxToastEnums.ToastOrigin.TOP_RIGHT:
 			pos.y = active_pos.y + offset
 		_:
 			pos.y = active_pos.y - offset
@@ -231,7 +231,7 @@ func _pos_for_slot(active_pos: Vector2, _h: float, slot: int,
 # Active-card position (from deck origin settings)
 # ---------------------------------------------------------------------------
 
-func _compute_active_position(toast_view: ToastView) -> Vector2:
+func _compute_active_position(toast_view: GodotxToastView) -> Vector2:
 	var vp  = get_viewport().get_visible_rect().size
 	var ui  = toast_view._ui_scale
 	var sa  = toast_view.style.get_effective_safe_area_margins(ui)
@@ -240,21 +240,21 @@ func _compute_active_position(toast_view: ToastView) -> Vector2:
 	var pad = 16.0
 
 	match origin:
-		ToastEnums.ToastOrigin.BOTTOM:
+		GodotxToastEnums.ToastOrigin.BOTTOM:
 			return Vector2((vp.x - w) / 2.0,            vp.y - sa.bottom - pad - h)
-		ToastEnums.ToastOrigin.BOTTOM_LEFT:
+		GodotxToastEnums.ToastOrigin.BOTTOM_LEFT:
 			return Vector2(sa.left + pad,                vp.y - sa.bottom - pad - h)
-		ToastEnums.ToastOrigin.BOTTOM_RIGHT:
+		GodotxToastEnums.ToastOrigin.BOTTOM_RIGHT:
 			return Vector2(vp.x - sa.right - pad - w,   vp.y - sa.bottom - pad - h)
-		ToastEnums.ToastOrigin.TOP:
+		GodotxToastEnums.ToastOrigin.TOP:
 			return Vector2((vp.x - w) / 2.0,            sa.top + pad)
-		ToastEnums.ToastOrigin.TOP_LEFT:
+		GodotxToastEnums.ToastOrigin.TOP_LEFT:
 			return Vector2(sa.left + pad,                sa.top + pad)
-		ToastEnums.ToastOrigin.TOP_RIGHT:
+		GodotxToastEnums.ToastOrigin.TOP_RIGHT:
 			return Vector2(vp.x - sa.right - pad - w,   sa.top + pad)
-		ToastEnums.ToastOrigin.LEFT:
+		GodotxToastEnums.ToastOrigin.LEFT:
 			return Vector2(sa.left + pad,                (vp.y - h) / 2.0)
-		ToastEnums.ToastOrigin.RIGHT:
+		GodotxToastEnums.ToastOrigin.RIGHT:
 			return Vector2(vp.x - sa.right - pad - w,   (vp.y - h) / 2.0)
 		_:  # CENTER
 			return Vector2((vp.x - w) / 2.0,            (vp.y - h) / 2.0)
@@ -263,7 +263,7 @@ func _compute_active_position(toast_view: ToastView) -> Vector2:
 # Overrides
 # ---------------------------------------------------------------------------
 
-func dismiss_all(reason: int = ToastEnums.ToastDismissReason.API):
+func dismiss_all(reason: int = GodotxToastEnums.ToastDismissReason.API):
 	for card in _visible_cards:
 		if is_instance_valid(card):
 			card.queue_free()
@@ -273,7 +273,7 @@ func dismiss_all(reason: int = ToastEnums.ToastDismissReason.API):
 			card.queue_free()
 	_deck_queue.clear()
 
-func dismiss_toast(id: String, reason: int = ToastEnums.ToastDismissReason.API) -> bool:
+func dismiss_toast(id: String, reason: int = GodotxToastEnums.ToastDismissReason.API) -> bool:
 	for i in range(_visible_cards.size()):
 		if is_instance_valid(_visible_cards[i]) and _visible_cards[i].toast_id == id:
 			_visible_cards[i].dismiss(reason)
