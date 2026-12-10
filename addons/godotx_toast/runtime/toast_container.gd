@@ -13,18 +13,20 @@ func _init(p_origin: GodotxToastEnums.ToastOrigin):
 	anchors_preset = Control.PRESET_FULL_RECT
 
 func add_toast(toast_view: GodotxToastView, strategy: int, max_visible: int) -> bool:
-	if _toasts.size() >= max_visible:
+	# Toasts that are fading out stay in _toasts until they finish, so count only active ones.
+	var active: Array[GodotxToastView] = _get_visible_toasts()
+	if active.size() >= max_visible:
 		match strategy:
 			GodotxToastEnums.StackStrategy.DROP_NEW:
 				toast_view.queue_free()
 				return false
 			GodotxToastEnums.StackStrategy.DROP_OLDEST:
-				if _toasts.size() > 0:
-					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
+				if not active.is_empty():
+					active[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
 				_toasts.append(toast_view)
 			GodotxToastEnums.StackStrategy.REPLACE_OLDEST:
-				if _toasts.size() > 0:
-					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
+				if not active.is_empty():
+					active[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
 				_toasts.append(toast_view)
 			GodotxToastEnums.StackStrategy.QUEUE:
 				_queued_toasts.append({"view": toast_view, "strategy": strategy, "max": max_visible})
@@ -45,7 +47,8 @@ func _add_toast_node(toast_view: GodotxToastView):
 	call_deferred("_position_toast_after_layout", toast_view)
 
 func _position_toast_after_layout(toast_view: GodotxToastView):
-	if not is_instance_valid(toast_view):
+	# A toast dismissed before its first layout has no slot; animating it in would cancel its fade-out.
+	if not is_instance_valid(toast_view) or toast_view._is_dismissing:
 		return
 	# Position all visible toasts
 	_position_all_toasts()
