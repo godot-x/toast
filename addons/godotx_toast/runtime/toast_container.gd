@@ -13,25 +13,20 @@ func _init(p_origin: GodotxToastEnums.ToastOrigin):
 	anchors_preset = Control.PRESET_FULL_RECT
 
 func add_toast(toast_view: GodotxToastView, strategy: int, max_visible: int) -> bool:
-	if _toasts.size() >= max_visible:
+	var visible_toasts := _get_visible_toasts()
+	if visible_toasts.size() >= max_visible:
 		match strategy:
 			GodotxToastEnums.StackStrategy.DROP_NEW:
 				toast_view.queue_free()
 				return false
-			GodotxToastEnums.StackStrategy.DROP_OLDEST:
-				if _toasts.size() > 0:
-					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
-				_toasts.append(toast_view)
-			GodotxToastEnums.StackStrategy.REPLACE_OLDEST:
-				if _toasts.size() > 0:
-					_toasts[0].dismiss(GodotxToastEnums.ToastDismissReason.API)
-				_toasts.append(toast_view)
+			GodotxToastEnums.StackStrategy.DROP_OLDEST, GodotxToastEnums.StackStrategy.REPLACE_OLDEST:
+				if not visible_toasts.is_empty():
+					visible_toasts.front().dismiss(GodotxToastEnums.ToastDismissReason.API)
 			GodotxToastEnums.StackStrategy.QUEUE:
 				_queued_toasts.append({"view": toast_view, "strategy": strategy, "max": max_visible})
 				return true
-	else:
-		_toasts.append(toast_view)
 
+	_toasts.append(toast_view)
 	_add_toast_node(toast_view)
 	return true
 
@@ -42,10 +37,11 @@ func _add_toast_node(toast_view: GodotxToastView):
 	if toast_view.has_signal("swiped"):
 		toast_view.swiped.connect(_on_toast_swiped)
 	# Use Godot's sorting mechanism - wait for layout
-	call_deferred("_position_toast_after_layout", toast_view)
+	_position_toast_after_layout.call_deferred(toast_view.get_instance_id())
 
-func _position_toast_after_layout(toast_view: GodotxToastView):
-	if not is_instance_valid(toast_view):
+func _position_toast_after_layout(instance_id: int):
+	var toast_view := instance_from_id(instance_id) as GodotxToastView
+	if not is_instance_valid(toast_view) or toast_view._is_dismissing:
 		return
 	# Position all visible toasts
 	_position_all_toasts()
@@ -215,15 +211,16 @@ func get_toast_by_id(id: String) -> GodotxToastView:
 	return null
 
 func dismiss_all(reason: int = GodotxToastEnums.ToastDismissReason.API):
+	for queued in _queued_toasts:
+		if is_instance_valid(queued.view):
+			queued.view.queue_free()
+	_queued_toasts.clear()
+
 	var toasts_copy = _toasts.duplicate()
 	_toasts.clear()
 	for toast in toasts_copy:
 		if is_instance_valid(toast):
 			toast.dismiss(reason)
-	for queued in _queued_toasts:
-		if is_instance_valid(queued.view):
-			queued.view.queue_free()
-	_queued_toasts.clear()
 
 func dismiss_toast(id: String, reason: int = GodotxToastEnums.ToastDismissReason.API) -> bool:
 	for toast in _toasts:
